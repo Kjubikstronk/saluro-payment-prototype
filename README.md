@@ -2,7 +2,7 @@
 
 Saluro is a prototype of a payment system. You register with a username and a password only, send credits to other users, and move money in and out with one-time codes.
 
-It was the diploma project of a team of three at HTL Wien West. I (Miodrag Obradovic) worked on the backend, set up the server and connected the frontend to the backend. This repository is a cleaned-up copy with the latest version of the code.
+It was the diploma project of a team of two at HTL Wien West. I (Miodrag Obradovic) worked on the backend, set up the server and connected the frontend to the backend. This repository is a cleaned-up copy with the latest version of the code.
 
 It is a school project and was never meant to handle real money.
 
