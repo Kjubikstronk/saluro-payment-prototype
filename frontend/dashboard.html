@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Saluro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-body">
+    <nav class="dashboard-nav">
+        <div class="nav-logo">
+            <img src="Logo_saluro.png" alt="Saluro Logo" class="nav-logo-img">
+        </div>
+        <div class="nav-user">
+            <span>Welcome, <span id="navUsername"></span></span>
+            <button id="logoutBtn" class="auth-button">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="dashboard-grid">
+            <!-- Balance Card -->
+            <div class="dashboard-card balance-card">
+                <h2>Your Balance</h2>
+                <div class="balance-amount">
+                    <span id="balanceAmount">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Quick Transfer Card -->
+            <div class="dashboard-card transfer-card">
+                <h2>Quick Transfer</h2>
+                <form id="transferForm">
+                    <div class="form-group">
+                        <label for="receiverUsername">Recipient Username</label>
+                        <input type="text" id="receiverUsername" required placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Amount (SC)</label>
+                        <input type="number" id="amount" required min="0.01" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" placeholder="What's this for?">
+                    </div>
+                    <button type="submit" class="auth-button">Send Money</button>
+                </form>
+            </div>
+
+            <!-- Transaction History Card -->
+            <div class="dashboard-card history-card">
+                <h2>Transaction History</h2>
+                <div class="transaction-list" id="transactionList">
+                    <!-- Transactions will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Deposit Card -->
+            <div class="dashboard-card deposit-card" id="depositCard">
+                <h2>Deposit Funds</h2>
+                <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">Add money to your account using a
+                    code.</p>
+
+                <!-- ADMIN ONLY: Generate Deposit Code -->
+                <div id="adminDepositSection"
+                    style="display: none; background-color: #f0fdf4; padding: 1rem; border-radius: 0.5rem; border: 1px solid #bbf7d0; margin-bottom: 1.5rem;">
+                    <h3 style="color: #166534; font-size: 1rem; margin-bottom: 0.75rem;">Admin: Create Deposit Code</h3>
+                    <p style="color: #15803d; font-size: 0.8rem; margin-bottom: 1rem;">Create a code to give to a user.
+                    </p>
+                    <form id="generateDepositForm">
+                        <div class="form-group">
+                            <label for="depositAmount">Amount (SC)</label>
+                            <input type="number" id="depositAmount" required min="0.01" step="0.01" placeholder="0.00">
+                        </div>
+                        <button type="submit" class="auth-button" style="background-color: #166534;">Create
+                            Code</button>
+                    </form>
+                    <div id="depositCodeDisplay"
+                        style="display: none; margin-top: 10px; padding: 10px; background: #fff; border: 1px solid #166534; border-radius: 4px; color: #000000;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 10px;">
+                            <div style="min-width: 0; flex-grow: 1;">
+                                <strong>Code:</strong> <span id="depositCodeText"
+                                    style="font-family: monospace; font-size: 1.2em; color: #000; white-space: nowrap; overflow-x: auto; display: inline-block; vertical-align: middle; max-width: 100%;"></span>
+                            </div>
+                            <button onclick="copyToClipboard('depositCodeText')" class="auth-button"
+                                style="padding: 0.5rem 1rem; background: #166534; font-size: 0.8rem; flex-shrink: 0; white-space: nowrap;">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Redeem Deposit Code -->
+                <div>
+                    <h3 style="color: #374151; font-size: 1rem; margin-bottom: 0.75rem;">Redeem Code</h3>
+                    <form id="redeemDepositForm">
+                        <div class="form-group">
+                            <label for="depositCode">Enter Code</label>
+                            <input type="text" id="depositCode" required placeholder="Paste code here">
+                        </div>
+                        <button type="submit" class="auth-button">Redeem</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Withdrawal Card -->
+            <div class="dashboard-card withdrawal-card" id="withdrawalCard">
+                <h2>Withdraw Funds</h2>
+                <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">Create a code to cash out your
+                    balance.</p>
+
+                <!-- Generate Withdrawal Code -->
+                <div>
+                    <h3 style="color: #374151; font-size: 1rem; margin-bottom: 0.75rem;">Create Withdrawal Code</h3>
+                    <form id="generateWithdrawForm">
+                        <div class="form-group">
+                            <label for="withdrawAmount">Amount (SC)</label>
+                            <input type="number" id="withdrawAmount" required min="0.01" step="0.01" placeholder="0.00">
+                        </div>
+                        <button type="submit" class="auth-button">Generate Code</button>
+                    </form>
+                    <div id="withdrawalCodeDisplay"
+                        style="display: none; margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; color: #000000;">
+                        <h3 style="color: #374151;">Your Withdrawal Code:</h3>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: nowrap; gap: 10px;">
+                            <div style="min-width: 0; flex-grow: 1;">
+                                <p id="withdrawalCodeText"
+                                    style="font-size: 18px; font-weight: bold; margin: 0; color: #000; white-space: nowrap; overflow-x: auto; max-width: 100%;">
+                                </p>
+                            </div>
+                            <button onclick="copyToClipboard('withdrawalCodeText')" class="auth-button"
+                                style="padding: 0.5rem 1rem; font-size: 0.8rem; flex-shrink: 0; white-space: nowrap;">Copy</button>
+                        </div>
+                        <p style="color: #d32f2f; font-weight: bold; margin-top: 0.5rem;">⚠️ Save this code! You will
+                            not be able to see it
+                            again.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load scripts in correct order -->
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script src="balance.js"></script>
+    <script src="transactions.js"></script>
+    <script src="codes.js"></script>
+
+    <script>
+        // Error handling: check if createTransaction is available
+        if (typeof window.createTransaction !== 'function') {
+            console.error('createTransaction function not found. Check that transactions.js loaded correctly.');
+        }
+
+        // Check authentication
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = sessionStorage.getItem('authToken');
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Set username in nav
+            const username = sessionStorage.getItem('username');
+            if (username) {
+                document.getElementById('navUsername').textContent = username;
+            }
+
+            // Robust Admin Check helper
+            function isUserAdmin() {
+                // Check sessionStorage first (set by auth.js)
+                const isAdminStored = sessionStorage.getItem('isAdmin');
+
+                // Check for various truthy values
+                if (isAdminStored === 'true' || isAdminStored === '1' || isAdminStored === true) {
+                    return true;
+                }
+
+                // Fallback to token parsing
+                const token = sessionStorage.getItem('authToken');
+                if (!token) return false;
+
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    // Check various admin indicators in token
+                    return payload.admin === true ||
+                        payload.role === 'ADMIN' ||
+                        payload.role === 'admin' ||
+                        (typeof payload.authorities === 'object' && payload.authorities.includes('ROLE_ADMIN'));
+                } catch (e) {
+                    console.error('Error parsing token:', e);
+                    return false;
+                }
+            }
+
+            const isAdmin = isUserAdmin();
+
+            // Set visibility based on admin status
+            const adminDepositSection = document.getElementById('adminDepositSection');
+            if (adminDepositSection) {
+                if (isAdmin) {
+                    adminDepositSection.style.display = 'block';
+                } else {
+                    adminDepositSection.style.display = 'none';
+                }
+            }
+
+            // Initialize features
+            initializeBalance();
+            if (typeof updateTransactionHistory === 'function') {
+                updateTransactionHistory();
+            }
+
+            // Helper to manage loading state
+            function setLoading(button, isLoading, loadingText = 'Processing...') {
+                if (!button) return;
+
+                if (isLoading) {
+                    button.dataset.originalText = button.innerHTML;
+                    button.disabled = true;
+                    button.classList.add('loading');
+                    button.innerHTML = `<span class="spinner"></span>${loadingText}`;
+                    button.setAttribute('aria-busy', 'true');
+                } else {
+                    button.disabled = false;
+                    button.classList.remove('loading');
+                    if (button.dataset.originalText) {
+                        button.innerHTML = button.dataset.originalText;
+                    }
+                    button.setAttribute('aria-busy', 'false');
+                }
+            }
+
+            // Logout handler
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                sessionStorage.removeItem('authToken');
+                sessionStorage.removeItem('username');
+                sessionStorage.removeItem('isAdmin');
+                window.location.href = 'index.html';
+            });
+
+            // Transfer form handler
+            document.getElementById('transferForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const receiverUsername = document.getElementById('receiverUsername').value;
+                const amount = document.getElementById('amount').value;
+                const description = document.getElementById('description').value;
+                const sender = sessionStorage.getItem('username');
+
+                try {
+                    setLoading(submitBtn, true, 'Sending...');
+                    await createTransaction(sender, receiverUsername, amount, description);
+                    alert('Transfer successful!');
+                    e.target.reset();
+                    // Update balance and transaction history
+                    updateBalanceDisplay();
+                    if (typeof updateTransactionHistory === 'function') {
+                        updateTransactionHistory();
+                    }
+                } catch (error) {
+                    alert(error.message || 'Transfer failed');
+                } finally {
+                    setLoading(submitBtn, false);
+                }
+            });
+
+            // Copy to clipboard helper
+            // Copy to clipboard helper
+            window.copyToClipboard = function (elementId) {
+                const text = document.getElementById(elementId).textContent;
+
+                // Try modern API first
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('Code copied to clipboard!');
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                        fallbackCopyTextToClipboard(text);
+                    });
+                } else {
+                    // Fallback for non-secure contexts (HTTP)
+                    fallbackCopyTextToClipboard(text);
+                }
+            };
+
+            function fallbackCopyTextToClipboard(text) {
+                var textArea = document.createElement("textarea");
+                textArea.value = text;
+
+                // Avoid scrolling to bottom
+                textArea.style.top = "0";
+                textArea.style.left = "0";
+                textArea.style.position = "fixed";
+
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                    var successful = document.execCommand('copy');
+                    if (successful) {
+                        alert('Code copied to clipboard!');
+                    } else {
+                        alert('Failed to copy code. Please copy manually.');
+                    }
+                } catch (err) {
+                    console.error('Fallback: Oops, unable to copy', err);
+                    alert('Failed to copy code. Please copy manually.');
+                }
+
+                document.body.removeChild(textArea);
+            }
+
+            // Admin: Generate deposit code
+            const generateDepositForm = document.getElementById('generateDepositForm');
+            if (generateDepositForm) {
+                generateDepositForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = e.target.querySelector('button[type="submit"]');
+                    const amount = document.getElementById('depositAmount').value;
+
+                    try {
+                        if (typeof generateDepositCode === 'function') {
+                            setLoading(submitBtn, true, 'Generating...');
+                            const result = await generateDepositCode(amount);
+                            const displayDiv = document.getElementById('depositCodeDisplay');
+                            const codeText = document.getElementById('depositCodeText');
+                            if (displayDiv && codeText) {
+                                codeText.textContent = result.code;
+                                displayDiv.style.display = 'block';
+                            }
+                            e.target.reset();
+                            // Refresh balance just in case
+                            updateBalanceDisplay();
+                        }
+                    } catch (error) {
+                        alert(error.message || 'Failed to generate deposit code');
+                    } finally {
+                        setLoading(submitBtn, false);
+                    }
+                });
+            }
+
+            // User: Redeem deposit code
+            const redeemForm = document.getElementById('redeemDepositForm');
+            if (redeemForm) {
+                redeemForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = e.target.querySelector('button[type="submit"]');
+                    const code = document.getElementById('depositCode').value.trim();
+
+                    try {
+                        if (typeof redeemDepositCode === 'function') {
+                            setLoading(submitBtn, true, 'Redeeming...');
+                            await redeemDepositCode(code);
+                            alert('Code redeemed successfully!');
+                            e.target.reset();
+                            updateBalanceDisplay();
+                            if (typeof updateTransactionHistory === 'function') {
+                                updateTransactionHistory();
+                            }
+                        }
+                    } catch (error) {
+                        alert(error.message || 'Failed to redeem code');
+                    } finally {
+                        setLoading(submitBtn, false);
+                    }
+                });
+            }
+
+            // User: Generate withdrawal code
+            const generateForm = document.getElementById('generateWithdrawForm');
+            if (generateForm) {
+                generateForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = e.target.querySelector('button[type="submit"]');
+                    const amount = document.getElementById('withdrawAmount').value;
+
+                    try {
+                        if (typeof generateWithdrawalCode === 'function') {
+                            setLoading(submitBtn, true, 'Generating...');
+                            const result = await generateWithdrawalCode(amount);
+                            const displayDiv = document.getElementById('withdrawalCodeDisplay');
+                            const codeText = document.getElementById('withdrawalCodeText');
+                            if (displayDiv && codeText) {
+                                codeText.textContent = result.code;
+                                displayDiv.style.display = 'block';
+                            }
+                            e.target.reset();
+                            updateBalanceDisplay();
+                            if (typeof updateTransactionHistory === 'function') {
+                                updateTransactionHistory();
+                            }
+                        }
+                    } catch (error) {
+                        alert(error.message || 'Failed to generate withdrawal code');
+                    } finally {
+                        setLoading(submitBtn, false);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

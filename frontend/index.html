@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script language="javascript" type="text/javascript" src="config.js"></script>
+    <script language="javascript" type="text/javascript" src="auth.js"></script>
+    <title>Saluro</title>
+</head>
+<body>    
+    <div class="header">
+        <div class="auth-status">
+            <div id="userInfo" style="display: none;">
+                <span>Welcome,</span>
+                <span id="username"></span>
+                <button id="logoutBtn" class="auth-button" aria-label="Logout">
+                    <span>Logout</span>
+                </button>
+            </div>
+            <div id="authButtons" class="auth-buttons">
+                <button id="loginBtn" class="auth-button" aria-label="Open login form">
+                    <span>Login</span>
+                </button>
+                <button id="registerBtn" class="auth-button" aria-label="Open registration form">
+                    <span>Register</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="festgeklebt">
+        <h1>
+            <img class="saluro" src="Logo_saluro.png" alt="Saluro Logo" loading="eager">
+        </h1>
+        <h6></h6>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal" role="dialog" aria-labelledby="loginTitle">
+        <div class="modal-content">
+            <button class="close" aria-label="Close login form">&times;</button>
+            <h2 id="loginTitle">Welcome Back</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input 
+                        type="text" 
+                        id="loginUsername" 
+                        name="username" 
+                        placeholder="Enter your username" 
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input 
+                        type="password" 
+                        id="loginPassword" 
+                        name="password" 
+                        placeholder="Enter your password" 
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+                <button type="submit" class="auth-button">
+                    <span>Sign In</span>
+                </button>
+            </form>
+            <div id="loginError" class="error-message" role="alert" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal" role="dialog" aria-labelledby="registerTitle">
+        <div class="modal-content">
+            <button class="close" aria-label="Close registration form">&times;</button>
+            <h2 id="registerTitle">Create Account</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerUsername">Username</label>
+                    <input 
+                        type="text" 
+                        id="registerUsername" 
+                        name="username" 
+                        placeholder="Choose a username" 
+                        required
+                        autocomplete="username"
+                        minlength="3"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input 
+                        type="password" 
+                        id="registerPassword" 
+                        name="password" 
+                        placeholder="Choose a password" 
+                        required
+                        autocomplete="new-password"
+                        minlength="8"
+                    >
+                </div>
+                <button type="submit" class="auth-button">
+                    <span>Create Account</span>
+                </button>
+            </form>
+            <div id="registerError" class="error-message" role="alert" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Modal handling with improved animations
+        function setupModal(triggerBtn, modal, closeBtn) {
+            triggerBtn.addEventListener('click', () => {
+                modal.style.display = 'block';
+                modal.querySelector('.modal-content').style.opacity = '0';
+                setTimeout(() => {
+                    modal.querySelector('.modal-content').style.opacity = '1';
+                    modal.querySelector('input').focus();
+                }, 10);
+            });
+
+            closeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeModal(modal);
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal);
+                }
+            });
+
+            // Close modal on Escape key
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.style.display === 'block') {
+                    closeModal(modal);
+                }
+            });
+        }
+
+        function closeModal(modal) {
+            modal.querySelector('.modal-content').style.opacity = '0';
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // Setup modals
+        setupModal(
+            document.getElementById('loginBtn'),
+            document.getElementById('loginModal'),
+            document.getElementById('loginModal').querySelector('.close')
+        );
+
+        setupModal(
+            document.getElementById('registerBtn'),
+            document.getElementById('registerModal'),
+            document.getElementById('registerModal').querySelector('.close')
+        );
+
+        // Check authentication status on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = sessionStorage.getItem('authToken');
+            const userInfo = document.getElementById('userInfo');
+            const authButtons = document.getElementById('authButtons');
+            const usernameSpan = document.getElementById('username');
+
+            if (token) {
+                userInfo.style.display = 'flex';
+                authButtons.style.display = 'none';
+                const storedUsername = sessionStorage.getItem('username');
+                if (storedUsername) {
+                    usernameSpan.textContent = storedUsername;
+                }
+            } else {
+                userInfo.style.display = 'none';
+                authButtons.style.display = 'flex';
+            }
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('authToken');
+            sessionStorage.removeItem('username');
+            location.reload();
+        });
+    </script>
+</body>
+</html>
